@@ -79,6 +79,11 @@
   .cta.mixes{grid-template-columns:1fr; margin-top:14px}
   @media(min-width:560px){ .cta.mixes{grid-template-columns:repeat(3,1fr)} }
   .btn.mix{border-color:var(--red); font-weight:800}
+  .live{margin-top:22px}
+  .live h2{font-size:16px; letter-spacing:.06em; text-transform:uppercase; margin:0 0 10px; text-align:center}
+  .live .red{color:var(--red)}
+  .vid{position:relative; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1px solid var(--line)}
+  .vid iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
 </style>
 </head>
 <body>
@@ -101,6 +106,13 @@
       <a class="btn mix" href="https://drive.google.com/file/d/1A0sid1hYXD3kgeK3aVeQixiLf8pvQljN/view" target="_blank" rel="noopener">&#9654; Listen &mdash; Mix 2</a>
       <a class="btn mix" href="https://docs.google.com/document/d/1Pbf8fX8GF2FszLId1HNVCo2UAjEUoEogLW_81M5xCvA/edit" target="_blank" rel="noopener">Tech &amp; Hospitality Rider</a>
     </nav>
+
+    <section class="live">
+      <h2>Watch Live <span class="red">&bull;</span> F6ix, San Diego</h2>
+      <div class="vid">
+        <iframe src="https://www.youtube-nocookie.com/embed/5R6jGuEOH-o?start=409&amp;end=2604&amp;rel=0" title="DJ Zuko live DJ set at F6ix San Diego" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+    </section>
 
     <img class="epk" src="epk.png" alt="DJ Zuko Electronic Press Kit — services, residencies, experience, equipment, and contact information.">
 
