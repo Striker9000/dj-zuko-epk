@@ -187,6 +187,31 @@ def tel(phone: str) -> str:
     return "tel:+" + digits
 
 
+def loc_of(ev: dict, data: dict) -> dict:
+    """Venue name, address and map link for an event (residency nights use the residency venue)."""
+    r = data["residency"]
+    if ev["id"].startswith("aad-") or not ev.get("address"):
+        return {"place": r["venue_place"], "address": r["address_full"], "maps": r["maps_url"]}
+    q = (ev["venue"] + " " + ev["address"]).replace(" ", "+")
+    return {"place": ev["venue"], "address": ev["address"],
+            "maps": "https://www.google.com/maps/search/?api=1&query=" + q}
+
+
+def where_block(data: dict) -> str:
+    r = data["residency"]
+    return (
+        f'<div class="where" id="where">\n'
+        f'<h3>Where it is</h3>\n'
+        f'<p class="where-addr"><strong>{e(r["venue_place"])}</strong><br>{e(r["address_full"])}</p>\n'
+        f'<p>{e(r["landmark"])} Doors at midnight Friday and Saturday night. 21+.</p>\n'
+        f'<p><a class="btn gold map" href="{e(r["maps_url"])}" target="_blank" rel="noopener">Open in Google Maps</a></p>\n'
+        f'<div class="map" style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin:10px 0">'
+        f'<iframe src="{e(r["maps_embed"])}" title="Map to {e(r["venue_place"])}, {e(r["address_full"])}" loading="lazy" '
+        f'referrerpolicy="no-referrer-when-downgrade" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>\n'
+        f'</div>'
+    )
+
+
 def event_li(ev: dict, data: dict, prefix: str, ics_prefix: str) -> str:
     s, en = parse_iso(ev["start"]), parse_iso(ev["end"])
     cancelled = ev.get("status") == "cancelled"
@@ -196,9 +221,12 @@ def event_li(ev: dict, data: dict, prefix: str, ics_prefix: str) -> str:
         links.append(f'<a href="{ics_prefix}ics/{e(ev["id"])}.ics">Add to calendar</a>')
         if ev.get("tickets"):
             links.append(f'<a class="tix" href="{e(ev["tickets"])}" target="_blank" rel="noopener">Tickets</a>')
+    loc = loc_of(ev, data)
+    if not cancelled:
+        links.append(f'<a class="map" href="{e(loc["maps"])}" target="_blank" rel="noopener">Directions</a>')
     links.append(f'<a href="{e(data["links"]["instagram"])}" target="_blank" rel="noopener">Instagram</a>')
     age = data["residency"].get("age", "")
-    what = f'<strong>{e(ev["title"])}</strong><br>{e(ev["city"])}'
+    what = f'<strong>{e(ev["title"])}</strong><br>{e(loc["place"])}, {e(loc["address"])}'
     if age and ev["id"].startswith("aad-"):
         what += f" &bull; {e(age)}"
     status = '<span class="ev-cancel">Cancelled.</span> ' if cancelled else ""
@@ -217,8 +245,10 @@ def upcoming_block(items: list[dict], data: dict, prefix: str, count: int) -> st
     return (
         f'<section class="seo upcoming panel" id="upcoming">\n'
         f'<h2>Upcoming <span class="red">Dates</span></h2>\n'
-        f'<p>Afrobeats After Dark, every Friday and Saturday night, 12AM to 4AM in Las Vegas, NV. 21+. '
+        f'<p>Afrobeats After Dark, every Friday and Saturday night, 12AM to 4AM at {e(data["residency"]["venue_place"])}, '
+        f'{e(data["residency"]["address_full"])}. 21+. '
         f'RSVP and VIP tables: <a href="{tel(data["residency"]["rsvp_phone"])}">{e(data["residency"]["rsvp_phone"])}</a>.</p>\n'
+        f'{where_block(data)}\n'
         f'<ul class="evlist">\n{lis}\n</ul>\n'
         f'<p class="more"><a href="{prefix}events/">See the full calendar</a></p>\n'
         f'</section>'
@@ -227,6 +257,7 @@ def upcoming_block(items: list[dict], data: dict, prefix: str, count: int) -> st
 
 def find_footer(data: dict, prefix: str) -> str:
     L = data["links"]
+    r = data["residency"]
     chips = "".join(
         f'<li><a href="https://www.instagram.com/explore/tags/{t}/" target="_blank" rel="noopener">#{t}</a></li>'
         for t in HASHTAGS
@@ -234,13 +265,15 @@ def find_footer(data: dict, prefix: str) -> str:
     return (
         '<footer class="find" id="find-dj-zuko">\n'
         '<h2>Find <span class="gold">DJ Zuko</span></h2>\n'
-        '<p class="find-sub">Afrobeats DJ in Las Vegas, NV. Every Friday and Saturday night, 12AM to 4AM, at Afrobeats After Dark.</p>\n'
+        f'<p class="find-sub">Afrobeats DJ in Las Vegas, NV. Every Friday and Saturday night, 12AM to 4AM, at Afrobeats After Dark, '
+        f'{e(r["venue_place"])}, {e(r["address_full"])}. <a href="{e(r["maps_url"])}" target="_blank" rel="noopener">Get directions</a>.</p>\n'
         '<div class="socials">'
         f'<a href="{e(L["instagram"])}" target="_blank" rel="noopener">{ICON["ig"]}Instagram @djzuko_</a>'
         f'<a href="{e(L["tiktok"])}" target="_blank" rel="noopener">{ICON["tt"]}TikTok @djzuko_</a>'
         f'<a href="{e(L["youtube"])}" target="_blank" rel="noopener">{ICON["yt"]}YouTube</a>'
         f'<a href="{e(L["booking_mailto"])}">{ICON["mail"]}Book DJ Zuko</a>'
         f'<a href="{prefix}events/">{ICON["cal"]}Events calendar</a>'
+        f'<a href="{e(r["maps_url"])}" target="_blank" rel="noopener">{ICON["cal"]}Directions</a>'
         '</div>\n'
         f'<ul class="chips">{chips}</ul>\n'
         '<nav class="sitelinks" aria-label="Site">'
@@ -281,13 +314,16 @@ def event_jsonld(ev: dict, data: dict) -> dict:
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": {
             "@type": "Place",
-            "name": ev["venue"],
+            "name": loc_of(ev, data)["place"],
             "address": {
                 "@type": "PostalAddress",
+                "streetAddress": r["street"] if ev["id"].startswith("aad-") else ev.get("address", ""),
                 "addressLocality": "Las Vegas",
                 "addressRegion": "NV",
+                "postalCode": r["postal_code"] if ev["id"].startswith("aad-") else "",
                 "addressCountry": "US",
             },
+            "hasMap": loc_of(ev, data)["maps"],
         },
         "image": [base + "og-v2.jpg"],
         "url": f"{base}events/#{ev['id']}",
@@ -362,7 +398,7 @@ def build_ics(data: dict, stamp: str) -> None:
     # Clock weekdays: Friday night 12AM is Saturday on the clock, Saturday night is Sunday.
     shift = 1 if r.get("starts_after_midnight") else 0
     byday = ",".join(["MO", "TU", "WE", "TH", "FR", "SA", "SU"][(WEEKDAYS.index(n) + shift) % 7] for n in r["nights"])
-    loc = f'{r["venue_name"]}, {r["city"]}'
+    loc = f'{r["venue_place"]}, {r["address_full"]}'
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DJ Zuko//Events//EN", "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH", "X-WR-CALNAME:DJ Zuko at Afrobeats After Dark", "X-WR-TIMEZONE:America/Los_Angeles",
@@ -395,7 +431,7 @@ def build_ics(data: dict, stamp: str) -> None:
             f"DTEND:{to_utc_stamp(ev['end'])}",
             f"STATUS:{status}",
             f"SUMMARY:{ics_escape(ev['title'])}",
-            f"LOCATION:{ics_escape(ev['venue'] + ', ' + ev['city'])}",
+            f"LOCATION:{ics_escape(loc_of(ev, data)['place'] + ', ' + loc_of(ev, data)['address'])}",
             f"DESCRIPTION:{ics_escape(ics_description(data, ev))}",
             f"URL:{data['site_url']}events/#{ev['id']}",
             "END:VEVENT", "END:VCALENDAR",
@@ -436,12 +472,14 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <p class="crumbs"><a href="../">Home</a> / Events</p>
 <h1>Afrobeats This Weekend in <span class="red">Las Vegas</span></h1>
 <p class="lede">{this_weekend}</p>
-<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 12AM to 4AM in Las Vegas, NV. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
+<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 12AM to 4AM at {venue_place}, {address_full}. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
 <div class="btnrow">
+<a class="btn gold" href="{maps}" target="_blank" rel="noopener">Directions: {address_full}</a>
 <a class="btn book" href="{rsvp_tel}">RSVP {rsvp}</a>
 <a class="btn gold" href="dj-zuko-afrobeats-after-dark.ics">Add every weekend to your calendar</a>
 <a class="btn" href="{ig}" target="_blank" rel="noopener">Instagram @djzuko_</a>
 </div>
+{where}
 <p>Times are Las Vegas time. "Friday Night" means the party that starts at midnight when Friday turns into Saturday. Tickets links show up here once they go live.</p>
 {months}
 <!-- FIND:START -->
@@ -457,7 +495,7 @@ def this_weekend_text(items: list[dict]) -> str:
     if not res:
         return "Check back soon for the next dates."
     labels = " and ".join(ev["date_label"] for ev in res)
-    return f"Next up: {labels}, 12AM to 4AM at Afrobeats After Dark in Las Vegas."
+    return f"Next up: {labels}, 12AM to 4AM at Afrobeats After Dark, Royal Hookah Lounge, 1405 E Sunset Rd Ste 200, Las Vegas, NV 89119."
 
 
 def build_events_page(data: dict, items: list[dict]) -> str:
@@ -495,6 +533,10 @@ def build_events_page(data: dict, items: list[dict]) -> str:
         "{promoter_ig}": e(r["promoter_instagram"]),
         "{ig}": e(data["links"]["instagram"]),
         "{months}": "\n".join(blocks),
+        "{venue_place}": e(r["venue_place"]),
+        "{address_full}": e(r["address_full"]),
+        "{maps}": e(r["maps_url"]),
+        "{where}": where_block(data),
     }.items():
         page = page.replace(k, v)
     return page

@@ -6,7 +6,7 @@
     "tickets: paste the Eventbrite URL once it is published. A Tickets button and a schema.org Offer only appear when it is set. price is optional, numbers only, in USD (e.g. \"20\").",
     "status: scheduled or cancelled.",
     "One-off events go in 'one_off'. Copy '_one_off_template', fill it in, and remove nothing else. Times use Las Vegas offsets: -08:00 in winter, -07:00 from the second Sunday of March to the first Sunday of November.",
-    "No street addresses. City stays Las Vegas, NV."
+    "Location (Ty 12/15): show the full address everywhere: Royal Hookah Lounge, 1405 E Sunset Rd Ste 200, Las Vegas, NV 89119, with the Google Maps link. Never name Michael."
   ],
   "site_url": "https://striker9000.github.io/dj-zuko-epk/",
   "links": {
@@ -47,7 +47,18 @@
       "bottle service",
       "suya"
     ],
-    "description": "DJ Zuko plays Afrobeats, amapiano, dancehall, house, hip hop and R&B at Afrobeats After Dark in Las Vegas, NV. 21+. Premium hookah, bottle service and suya. RSVP and VIP tables: 702-769-7264."
+    "description": "DJ Zuko plays Afrobeats, amapiano, dancehall, house, hip hop and R&B at Afrobeats After Dark in Las Vegas, NV. 21+. Premium hookah, bottle service and suya. RSVP and VIP tables: 702-769-7264.",
+    "venue_place": "Royal Hookah Lounge",
+    "street": "1405 E Sunset Rd Ste 200",
+    "postal_code": "89119",
+    "address_full": "1405 E Sunset Rd Ste 200, Las Vegas, NV 89119",
+    "landmark": "Same building as Pure Indian Cuisine and Fresh Kabob, just southeast of Harry Reid Airport.",
+    "geo": {
+      "lat": 36.0712778,
+      "lng": -115.1342028
+    },
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Royal+Hookah+Lounge+1405+E+Sunset+Rd+Ste+200+Las+Vegas+NV+89119",
+    "maps_embed": "https://www.google.com/maps?q=Royal+Hookah+Lounge,+1405+E+Sunset+Rd+Ste+200,+Las+Vegas,+NV+89119&output=embed"
   },
   "_one_off_template": {
     "id": "oneoff-2027-01-01-short-name",
