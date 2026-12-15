@@ -289,7 +289,7 @@ def event_jsonld(ev: dict, data: dict) -> dict:
                 "addressCountry": "US",
             },
         },
-        "image": [base + "og.jpg"],
+        "image": [base + "og-v2.jpg"],
         "url": f"{base}events/#{ev['id']}",
         "performer": {"@type": "Person", "@id": base + "#person", "name": "DJ Zuko", "url": base},
         "organizer": {"@type": "Organization", "name": r["series_name"], "url": r["promoter_instagram"]},
@@ -417,7 +417,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <meta property="og:description" content="Every Friday and Saturday night, 12AM to 4AM, Afrobeats After Dark in Las Vegas. Full calendar, RSVP and add to calendar.">
 <meta property="og:url" content="{base}events/">
 <meta property="og:site_name" content="DJ Zuko">
-<meta property="og:image" content="{base}og.jpg">
+<meta property="og:image" content="{base}og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/site.css">
 <script type="application/ld+json">
