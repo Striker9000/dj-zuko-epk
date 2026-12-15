@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://striker9000.github.io/dj-zuko-epk/sitemap.xml
