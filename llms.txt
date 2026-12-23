@@ -7,6 +7,7 @@
 - Afrobeats After Dark, every Friday night and Saturday night, 12AM to 4AM.
 - Where: Royal Hookah Lounge, 1405 E Sunset Rd Ste 200, Las Vegas, NV 89119. Same building as Pure Indian Cuisine and Fresh Kabob, just southeast of Harry Reid Airport.
 - Google Maps: https://www.google.com/maps/search/?api=1&query=Royal+Hookah+Lounge+1405+E+Sunset+Rd+Ste+200+Las+Vegas+NV+89119
+- No party on Friday night, December 25, 2026. That weekend is Saturday night, December 26 only, 12AM to 4AM going into Sunday.
 - "Friday night" means the party starts at midnight as Friday turns into Saturday (Las Vegas time). Same pattern for Saturday night.
 - 21+. Premium hookah, bottle service, suya.
 - RSVP and VIP tables: 702-769-7264
@@ -24,11 +25,15 @@
 - [Events calendar](https://striker9000.github.io/dj-zuko-epk/events/): every upcoming date with RSVP and add to calendar
 - [Afrobeats in Las Vegas](https://striker9000.github.io/dj-zuko-epk/afrobeats-las-vegas/): where to hear Afrobeats in Vegas every weekend
 - [Amapiano in Las Vegas](https://striker9000.github.io/dj-zuko-epk/amapiano-las-vegas/): amapiano nights in Vegas
+- [Dancehall in Las Vegas](https://striker9000.github.io/dj-zuko-epk/dancehall-las-vegas/): dancehall in the mix at Afrobeats After Dark
 - [Book an Afrobeats DJ in Las Vegas](https://striker9000.github.io/dj-zuko-epk/afrobeats-dj-las-vegas/): weddings, private events, lounges, corporate
 - [Weekly calendar file (.ics)](https://striker9000.github.io/dj-zuko-epk/events/dj-zuko-afrobeats-after-dark.ics)
 
 ## Socials
 
-- Instagram: https://www.instagram.com/djzuko_/
-- TikTok: https://www.tiktok.com/@djzuko_
+- TikTok (main): https://www.tiktok.com/@djzuko_ , handle @djzuko_ with an underscore at the end
 - YouTube: https://youtube.com/@FIRENATIONRADIO
+
+## Not the same person
+
+- TikTok accounts @djzuko (no underscore), @djzuko.059 and @.djzuko, and Instagram @zukothedj, are different people. The Las Vegas Afrobeats DJ is TikTok @djzuko_ only.

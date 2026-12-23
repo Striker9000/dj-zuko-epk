@@ -44,6 +44,7 @@ PAGES = {
     "events/index.html": "../",
     "afrobeats-las-vegas/index.html": "../",
     "amapiano-las-vegas/index.html": "../",
+    "dancehall-las-vegas/index.html": "../",
     "afrobeats-dj-las-vegas/index.html": "../",
 }
 
@@ -224,7 +225,7 @@ def event_li(ev: dict, data: dict, prefix: str, ics_prefix: str) -> str:
     loc = loc_of(ev, data)
     if not cancelled:
         links.append(f'<a class="map" href="{e(loc["maps"])}" target="_blank" rel="noopener">Directions</a>')
-    links.append(f'<a href="{e(data["links"]["instagram"])}" target="_blank" rel="noopener">Instagram</a>')
+    links.append(f'<a href="{e(data["links"]["tiktok"])}" target="_blank" rel="noopener">TikTok</a>')
     age = data["residency"].get("age", "")
     what = f'<strong>{e(ev["title"])}</strong><br>{e(loc["place"])}, {e(loc["address"])}'
     if age and ev["id"].startswith("aad-"):
@@ -259,7 +260,7 @@ def find_footer(data: dict, prefix: str) -> str:
     L = data["links"]
     r = data["residency"]
     chips = "".join(
-        f'<li><a href="https://www.instagram.com/explore/tags/{t}/" target="_blank" rel="noopener">#{t}</a></li>'
+        f'<li><a href="https://www.tiktok.com/tag/{t}" target="_blank" rel="noopener">#{t}</a></li>'
         for t in HASHTAGS
     )
     return (
@@ -268,7 +269,6 @@ def find_footer(data: dict, prefix: str) -> str:
         f'<p class="find-sub">Afrobeats DJ in Las Vegas, NV. Every Friday and Saturday night, 12AM to 4AM, at Afrobeats After Dark, '
         f'{e(r["venue_place"])}, {e(r["address_full"])}. <a href="{e(r["maps_url"])}" target="_blank" rel="noopener">Get directions</a>.</p>\n'
         '<div class="socials">'
-        f'<a href="{e(L["instagram"])}" target="_blank" rel="noopener">{ICON["ig"]}Instagram @djzuko_</a>'
         f'<a href="{e(L["tiktok"])}" target="_blank" rel="noopener">{ICON["tt"]}TikTok @djzuko_</a>'
         f'<a href="{e(L["youtube"])}" target="_blank" rel="noopener">{ICON["yt"]}YouTube</a>'
         f'<a href="{e(L["booking_mailto"])}">{ICON["mail"]}Book DJ Zuko</a>'
@@ -281,6 +281,7 @@ def find_footer(data: dict, prefix: str) -> str:
         f'<a href="{prefix}events/">Upcoming events</a>'
         f'<a href="{prefix}afrobeats-las-vegas/">Afrobeats in Las Vegas</a>'
         f'<a href="{prefix}amapiano-las-vegas/">Amapiano in Las Vegas</a>'
+        f'<a href="{prefix}dancehall-las-vegas/">Dancehall in Las Vegas</a>'
         f'<a href="{prefix}afrobeats-dj-las-vegas/">Book an Afrobeats DJ</a>'
         '</nav>\n'
         f'<p class="find-contact">Booking: <a href="{e(L["booking_mailto"])}">{e(L["booking_email"])}</a> &bull; '
@@ -409,6 +410,8 @@ def build_ics(data: dict, stamp: str) -> None:
         f"DTSTART;TZID=America/Los_Angeles:{clock_day:%Y%m%d}T{sh:02d}{sm:02d}00",
         f"DTEND;TZID=America/Los_Angeles:{clock_day:%Y%m%d}T{eh:02d}{em:02d}00",
         f"RRULE:FREQ=WEEKLY;BYDAY={byday}",
+        *[f"EXDATE;TZID=America/Los_Angeles:{parse_iso(d['start']):%Y%m%dT%H%M%S}"
+          for d in data.get("dates", []) if d.get("status") == "cancelled"],
         f"SUMMARY:{ics_escape(r['title'])}",
         f"LOCATION:{ics_escape(loc)}",
         f"DESCRIPTION:{ics_escape(ics_description(data))}",
@@ -477,7 +480,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <a class="btn gold" href="{maps}" target="_blank" rel="noopener">Directions: {address_full}</a>
 <a class="btn book" href="{rsvp_tel}">RSVP {rsvp}</a>
 <a class="btn gold" href="dj-zuko-afrobeats-after-dark.ics">Add every weekend to your calendar</a>
-<a class="btn" href="{ig}" target="_blank" rel="noopener">Instagram @djzuko_</a>
+<a class="btn" href="{tiktok}" target="_blank" rel="noopener">TikTok @djzuko_</a>
 </div>
 {where}
 <p>Times are Las Vegas time. "Friday Night" means the party that starts at midnight when Friday turns into Saturday. Tickets links show up here once they go live.</p>
@@ -531,7 +534,7 @@ def build_events_page(data: dict, items: list[dict]) -> str:
         "{rsvp_tel}": tel(r["rsvp_phone"]),
         "{rsvp}": e(r["rsvp_phone"]),
         "{promoter_ig}": e(r["promoter_instagram"]),
-        "{ig}": e(data["links"]["instagram"]),
+        "{tiktok}": e(data["links"]["tiktok"]),
         "{months}": "\n".join(blocks),
         "{venue_place}": e(r["venue_place"]),
         "{address_full}": e(r["address_full"]),

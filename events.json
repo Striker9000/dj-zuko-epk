@@ -10,7 +10,6 @@
   ],
   "site_url": "https://striker9000.github.io/dj-zuko-epk/",
   "links": {
-    "instagram": "https://www.instagram.com/djzuko_/",
     "tiktok": "https://www.tiktok.com/@djzuko_",
     "youtube": "https://youtube.com/@FIRENATIONRADIO",
     "booking_email": "djzuko.fl@gmail.com",
@@ -79,36 +78,6 @@
   "one_off": [],
   "dates": [
     {
-      "id": "aad-2026-12-18",
-      "night": "2026-12-18",
-      "title": "Afrobeats After Dark with DJ Zuko",
-      "date_label": "Friday Night, Dec 18",
-      "start": "2026-12-19T00:00-08:00",
-      "end": "2026-12-19T04:00-08:00",
-      "city": "Las Vegas, NV",
-      "venue": "Afrobeats After Dark",
-      "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-friday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006882511616",
-      "price": "0",
-      "rsvp_phone": "702-769-7264",
-      "status": "scheduled",
-      "note": ""
-    },
-    {
-      "id": "aad-2026-12-19",
-      "night": "2026-12-19",
-      "title": "Afrobeats After Dark with DJ Zuko",
-      "date_label": "Saturday Night, Dec 19",
-      "start": "2026-12-20T00:00-08:00",
-      "end": "2026-12-20T04:00-08:00",
-      "city": "Las Vegas, NV",
-      "venue": "Afrobeats After Dark",
-      "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-saturday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006882522649",
-      "price": "0",
-      "rsvp_phone": "702-769-7264",
-      "status": "scheduled",
-      "note": ""
-    },
-    {
       "id": "aad-2026-12-25",
       "night": "2026-12-25",
       "title": "Afrobeats After Dark with DJ Zuko",
@@ -120,8 +89,8 @@
       "tickets": "",
       "price": "",
       "rsvp_phone": "702-769-7264",
-      "status": "scheduled",
-      "note": ""
+      "status": "cancelled",
+      "note": "No party this Friday. Come through Saturday night, Dec 26, 12AM to 4AM."
     },
     {
       "id": "aad-2026-12-26",
@@ -460,6 +429,36 @@
       "date_label": "Saturday Night, Mar 13",
       "start": "2027-03-14T00:00-08:00",
       "end": "2027-03-14T04:00-07:00",
+      "city": "Las Vegas, NV",
+      "venue": "Afrobeats After Dark",
+      "tickets": "",
+      "price": "",
+      "rsvp_phone": "702-769-7264",
+      "status": "scheduled",
+      "note": ""
+    },
+    {
+      "id": "aad-2027-03-19",
+      "night": "2027-03-19",
+      "title": "Afrobeats After Dark with DJ Zuko",
+      "date_label": "Friday Night, Mar 19",
+      "start": "2027-03-20T00:00-07:00",
+      "end": "2027-03-20T04:00-07:00",
+      "city": "Las Vegas, NV",
+      "venue": "Afrobeats After Dark",
+      "tickets": "",
+      "price": "",
+      "rsvp_phone": "702-769-7264",
+      "status": "scheduled",
+      "note": ""
+    },
+    {
+      "id": "aad-2027-03-20",
+      "night": "2027-03-20",
+      "title": "Afrobeats After Dark with DJ Zuko",
+      "date_label": "Saturday Night, Mar 20",
+      "start": "2027-03-21T00:00-07:00",
+      "end": "2027-03-21T04:00-07:00",
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
