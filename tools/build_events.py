@@ -17,9 +17,8 @@ What it does:
      date in events/ics/.
   5. Writes the "Find DJ Zuko" footer into every page that has FIND markers.
 
-Timezone note: "Friday night 12AM to 4AM" starts at 00:00 on Saturday, Las Vegas
-time. So the recurring calendar rule is BYDAY=SA,SU on the clock, which is
-Friday night and Saturday night in plain words.
+Timezone note: "Friday night 11PM to 4AM" starts at 23:00 on Friday, Las Vegas
+time, and ends the next day. The recurring calendar rule is BYDAY=FR,SA.
 """
 from __future__ import annotations
 
@@ -204,7 +203,7 @@ def where_block(data: dict) -> str:
         f'<div class="where" id="where">\n'
         f'<h3>Where it is</h3>\n'
         f'<p class="where-addr"><strong>{e(r["venue_place"])}</strong><br>{e(r["address_full"])}</p>\n'
-        f'<p>{e(r["landmark"])} Doors at midnight Friday and Saturday night. 21+.</p>\n'
+        f'<p>{e(r["landmark"])} Doors at 11PM Friday and Saturday night. 21+.</p>\n'
         f'<p><a class="btn gold map" href="{e(r["maps_url"])}" target="_blank" rel="noopener">Open in Google Maps</a></p>\n'
         f'<div class="map" style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin:10px 0">'
         f'<iframe src="{e(r["maps_embed"])}" title="Map to {e(r["venue_place"])}, {e(r["address_full"])}" loading="lazy" '
@@ -246,7 +245,7 @@ def upcoming_block(items: list[dict], data: dict, prefix: str, count: int) -> st
     return (
         f'<section class="seo upcoming panel" id="upcoming">\n'
         f'<h2>Upcoming <span class="red">Dates</span></h2>\n'
-        f'<p>Afrobeats After Dark, every Friday and Saturday night, 12AM to 4AM at {e(data["residency"]["venue_place"])}, '
+        f'<p>Afrobeats After Dark, every Friday and Saturday night, 11PM to 4AM at {e(data["residency"]["venue_place"])}, '
         f'{e(data["residency"]["address_full"])}. 21+. '
         f'RSVP and VIP tables: <a href="{tel(data["residency"]["rsvp_phone"])}">{e(data["residency"]["rsvp_phone"])}</a>.</p>\n'
         f'{where_block(data)}\n'
@@ -266,7 +265,7 @@ def find_footer(data: dict, prefix: str) -> str:
     return (
         '<footer class="find" id="find-dj-zuko">\n'
         '<h2>Find <span class="gold">DJ Zuko</span></h2>\n'
-        f'<p class="find-sub">Afrobeats DJ in Las Vegas, NV. Every Friday and Saturday night, 12AM to 4AM, at Afrobeats After Dark, '
+        f'<p class="find-sub">Afrobeats DJ in Las Vegas, NV. Every Friday and Saturday night, 11PM to 4AM, at Afrobeats After Dark, '
         f'{e(r["venue_place"])}, {e(r["address_full"])}. <a href="{e(r["maps_url"])}" target="_blank" rel="noopener">Get directions</a>.</p>\n'
         '<div class="socials">'
         f'<a href="{e(L["tiktok"])}" target="_blank" rel="noopener">{ICON["tt"]}TikTok @djzuko_</a>'
@@ -396,8 +395,9 @@ def build_ics(data: dict, stamp: str) -> None:
     clock_day = first_night + dt.timedelta(days=1) if r.get("starts_after_midnight") else first_night
     sh, sm = map(int, r["start_time"].split(":"))
     eh, em = map(int, r["end_time"].split(":"))
-    # Clock weekdays: Friday night 12AM is Saturday on the clock, Saturday night is Sunday.
+    # If a night starts after midnight its clock weekday is one day later.
     shift = 1 if r.get("starts_after_midnight") else 0
+    end_day = clock_day + dt.timedelta(days=1) if (eh, em) <= (sh, sm) else clock_day
     byday = ",".join(["MO", "TU", "WE", "TH", "FR", "SA", "SU"][(WEEKDAYS.index(n) + shift) % 7] for n in r["nights"])
     loc = f'{r["venue_place"]}, {r["address_full"]}'
     lines = [
@@ -408,7 +408,7 @@ def build_ics(data: dict, stamp: str) -> None:
         "UID:afrobeats-after-dark-weekly@striker9000.github.io",
         f"DTSTAMP:{stamp}",
         f"DTSTART;TZID=America/Los_Angeles:{clock_day:%Y%m%d}T{sh:02d}{sm:02d}00",
-        f"DTEND;TZID=America/Los_Angeles:{clock_day:%Y%m%d}T{eh:02d}{em:02d}00",
+        f"DTEND;TZID=America/Los_Angeles:{end_day:%Y%m%d}T{eh:02d}{em:02d}00",
         f"RRULE:FREQ=WEEKLY;BYDAY={byday}",
         *[f"EXDATE;TZID=America/Los_Angeles:{parse_iso(d['start']):%Y%m%dT%H%M%S}"
           for d in data.get("dates", []) if d.get("status") == "cancelled"],
@@ -448,12 +448,12 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Afrobeats This Weekend in Las Vegas | DJ Zuko Events Calendar</title>
-<meta name="description" content="Afrobeats this weekend in Las Vegas: DJ Zuko plays Afrobeats, amapiano and dancehall every Friday and Saturday night, 12AM to 4AM, at Afrobeats After Dark. 21+. RSVP 702-769-7264.">
+<meta name="description" content="Afrobeats this weekend in Las Vegas: DJ Zuko plays Afrobeats, amapiano and dancehall every Friday and Saturday night, 11PM to 4AM, at Afrobeats After Dark. 21+. RSVP 702-769-7264.">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="canonical" href="{base}events/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Afrobeats This Weekend in Las Vegas | DJ Zuko Events">
-<meta property="og:description" content="Every Friday and Saturday night, 12AM to 4AM, Afrobeats After Dark in Las Vegas. Full calendar, RSVP and add to calendar.">
+<meta property="og:description" content="Every Friday and Saturday night, 11PM to 4AM, Afrobeats After Dark in Las Vegas. Full calendar, RSVP and add to calendar.">
 <meta property="og:url" content="{base}events/">
 <meta property="og:site_name" content="DJ Zuko">
 <meta property="og:image" content="{base}og-v2.jpg">
@@ -475,7 +475,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <p class="crumbs"><a href="../">Home</a> / Events</p>
 <h1>Afrobeats This Weekend in <span class="red">Las Vegas</span></h1>
 <p class="lede">{this_weekend}</p>
-<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 12AM to 4AM at {venue_place}, {address_full}. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
+<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 11PM to 4AM at {venue_place}, {address_full}. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
 <div class="btnrow">
 <a class="btn gold" href="{maps}" target="_blank" rel="noopener">Directions: {address_full}</a>
 <a class="btn book" href="{rsvp_tel}">RSVP {rsvp}</a>
@@ -483,7 +483,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <a class="btn" href="{tiktok}" target="_blank" rel="noopener">TikTok @djzuko_</a>
 </div>
 {where}
-<p>Times are Las Vegas time. "Friday Night" means the party that starts at midnight when Friday turns into Saturday. Tickets links show up here once they go live.</p>
+<p>Times are Las Vegas time. "Friday Night" starts at 11PM Friday and runs until 4AM Saturday. Tickets links show up here once they go live.</p>
 {months}
 <!-- FIND:START -->
 <!-- FIND:END -->
@@ -498,7 +498,7 @@ def this_weekend_text(items: list[dict]) -> str:
     if not res:
         return "Check back soon for the next dates."
     labels = " and ".join(ev["date_label"] for ev in res)
-    return f"Next up: {labels}, 12AM to 4AM at Afrobeats After Dark, Royal Hookah Lounge, 1405 E Sunset Rd Ste 200, Las Vegas, NV 89119."
+    return f"Next up: {labels}, 11PM to 4AM at Afrobeats After Dark, Royal Hookah Lounge, 1405 E Sunset Rd Ste 200, Las Vegas, NV 89119."
 
 
 def build_events_page(data: dict, items: list[dict]) -> str:
