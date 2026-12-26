@@ -16,6 +16,9 @@ What it does:
   4. Writes events/dj-zuko-afrobeats-after-dark.ics (recurring) and one .ics per
      date in events/ics/.
   5. Writes the "Find DJ Zuko" footer into every page that has FIND markers.
+  6. Writes one page per night, events/<YYYY-MM-DD>/index.html, each with its own
+     single MusicEvent markup (Google only supports one event per page), and
+     sitemap.xml. Pages for past nights are removed.
 
 Timezone note: "Friday night 11PM to 4AM" starts at 23:00 on Friday, Las Vegas
 time, and ends the next day. The recurring calendar rule is BYDAY=FR,SA.
@@ -226,7 +229,7 @@ def event_li(ev: dict, data: dict, prefix: str, ics_prefix: str) -> str:
         links.append(f'<a class="map" href="{e(loc["maps"])}" target="_blank" rel="noopener">Directions</a>')
     links.append(f'<a href="{e(data["links"]["tiktok"])}" target="_blank" rel="noopener">TikTok</a>')
     age = data["residency"].get("age", "")
-    what = f'<strong>{e(ev["title"])}</strong><br>{e(loc["place"])}, {e(loc["address"])}'
+    what = f'<strong><a href="{ics_prefix}{event_slug(ev)}/">{e(ev["title"])}</a></strong><br>{e(loc["place"])}, {e(loc["address"])}'
     if age and ev["id"].startswith("aad-"):
         what += f" &bull; {e(age)}"
     status = '<span class="ev-cancel">Cancelled.</span> ' if cancelled else ""
@@ -298,13 +301,21 @@ def replace_between(text: str, name: str, fn) -> str:
     return pat.sub(sub, text)
 
 
+def event_slug(ev: dict) -> str:
+    return ev["night"] if ev.get("night") else ev["id"]
+
+
+def event_url(ev: dict, data: dict) -> str:
+    return f"{data['site_url']}events/{event_slug(ev)}/"
+
+
 # ---------------------------------------------------------------- JSON-LD
 def event_jsonld(ev: dict, data: dict) -> dict:
     base = data["site_url"]
     r = data["residency"]
     obj = {
         "@type": "MusicEvent",
-        "@id": f"{base}events/#{ev['id']}",
+        "@id": event_url(ev, data) + "#event",
         "name": ev["title"],
         "description": ev.get("description") or r["description"],
         "startDate": ev["start"],
@@ -325,8 +336,9 @@ def event_jsonld(ev: dict, data: dict) -> dict:
             },
             "hasMap": loc_of(ev, data)["maps"],
         },
-        "image": [base + "og-v2.jpg"],
-        "url": f"{base}events/#{ev['id']}",
+        "image": [base + "assets/afrobeats-after-dark-11pm-cover.jpg", base + "assets/afrobeats-after-dark-11pm-flyer.jpg"]
+        if ev["id"].startswith("aad-") else [base + "og-v2.jpg"],
+        "url": event_url(ev, data),
         "performer": {"@type": "Person", "@id": base + "#person", "name": "DJ Zuko", "url": base},
         "organizer": {"@type": "Organization", "name": r["series_name"], "url": r["promoter_instagram"]},
     }
@@ -436,7 +448,7 @@ def build_ics(data: dict, stamp: str) -> None:
             f"SUMMARY:{ics_escape(ev['title'])}",
             f"LOCATION:{ics_escape(loc_of(ev, data)['place'] + ', ' + loc_of(ev, data)['address'])}",
             f"DESCRIPTION:{ics_escape(ics_description(data, ev))}",
-            f"URL:{data['site_url']}events/#{ev['id']}",
+            f"URL:{event_url(ev, data)}",
             "END:VEVENT", "END:VCALENDAR",
         ])
 
@@ -470,7 +482,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <div class="wrap page">
 <header class="top">
 <a class="brand" href="../">DJ <span class="z">ZUKO</span></a>
-<nav class="topnav" aria-label="Main"><a href="../">Home</a><a href="./" aria-current="page">Events</a><a href="../afrobeats-las-vegas/">Afrobeats LV</a><a href="../amapiano-las-vegas/">Amapiano LV</a><a href="../afrobeats-dj-las-vegas/">Book a DJ</a></nav>
+<nav class="topnav" aria-label="Main"><a href="../">Home</a><a href="./" aria-current="page">Events</a><a href="../afrobeats-las-vegas/">Afrobeats LV</a><a href="../amapiano-las-vegas/">Amapiano LV</a><a href="../dancehall-las-vegas/">Dancehall LV</a><a href="../afrobeats-dj-las-vegas/">Book a DJ</a></nav>
 </header>
 <p class="crumbs"><a href="../">Home</a> / Events</p>
 <h1>Afrobeats This Weekend in <span class="red">Las Vegas</span></h1>
@@ -545,6 +557,129 @@ def build_events_page(data: dict, items: list[dict]) -> str:
     return page
 
 
+# ---------------------------------------------------------------- one page per night
+NIGHT_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:site_name" content="DJ Zuko">
+<meta property="og:image" content="{base}assets/afrobeats-after-dark-11pm-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{ld}
+</script>
+<script type="application/ld+json">
+{crumbs}
+</script>
+</head>
+<body>
+<div class="wrap page">
+<header class="top">
+<a class="brand" href="../../">DJ <span class="z">ZUKO</span></a>
+<nav class="topnav" aria-label="Main"><a href="../../">Home</a><a href="../">Events</a><a href="../../afrobeats-las-vegas/">Afrobeats LV</a><a href="../../amapiano-las-vegas/">Amapiano LV</a><a href="../../dancehall-las-vegas/">Dancehall LV</a><a href="../../afrobeats-dj-las-vegas/">Book a DJ</a></nav>
+</header>
+<p class="crumbs"><a href="../../">Home</a> / <a href="../">Events</a> / {label}</p>
+<h1>Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>
+<p class="lede">{status}DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+.</p>
+<div class="btnrow">
+{buttons}
+</div>
+<p><img src="../../assets/afrobeats-after-dark-11pm-cover.jpg" alt="Afrobeats After Dark with DJ Zuko, 11PM to 4AM at Royal Hookah Lounge, Las Vegas" width="2160" height="1080" style="width:100%;height:auto;border-radius:12px"></p>
+<h2>The details</h2>
+<ul>
+<li><strong>When:</strong> {long_date}, {t0} to {t1} ({end_day} morning), Las Vegas time</li>
+<li><strong>Where:</strong> {place}, {address}</li>
+<li><strong>Music:</strong> {music}</li>
+<li><strong>Age:</strong> 21+ with ID</li>
+<li><strong>RSVP and VIP tables:</strong> <a href="{rsvp_tel}">{rsvp}</a></li>
+</ul>
+{note}
+{where}
+<p>{prevnext}</p>
+<!-- FIND:START -->
+<!-- FIND:END -->
+</div>
+</body>
+</html>
+"""
+
+
+def build_night_page(ev: dict, items: list[dict], data: dict) -> str:
+    base, r, loc = data["site_url"], data["residency"], loc_of(ev, data)
+    s, en = parse_iso(ev["start"]), parse_iso(ev["end"])
+    night = dt.date.fromisoformat(ev["night"])
+    long_date = f"{WEEKDAYS[night.weekday()]}, {MONTHS_LONG[night.month - 1]} {night.day}, {night.year}"
+    short = f"{WEEKDAYS[night.weekday()]} {MONTHS_SHORT[night.month - 1]} {night.day}"
+    cancelled = ev.get("status") == "cancelled"
+    btn = []
+    if not cancelled:
+        btn.append(f'<a class="btn book" href="{tel(ev["rsvp_phone"])}">RSVP {e(ev["rsvp_phone"])}</a>')
+        if ev.get("tickets"):
+            btn.append(f'<a class="btn gold" href="{e(ev["tickets"])}" target="_blank" rel="noopener">RSVP on Eventbrite</a>')
+        btn.append(f'<a class="btn" href="../ics/{e(ev["id"])}.ics">Add to calendar</a>')
+    btn.append(f'<a class="btn gold" href="{e(loc["maps"])}" target="_blank" rel="noopener">Directions</a>')
+    i = items.index(ev)
+    pn = [f'<a href="../{event_slug(o)}/">{w}: {e(o["date_label"])}</a>'
+          for w, o in (("Before", items[i - 1] if i else None), ("Next", items[i + 1] if i + 1 < len(items) else None)) if o]
+    pn.append('<a href="../">Full calendar</a>')
+    ld = {"@context": "https://schema.org", **event_jsonld(ev, data)}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "DJ Zuko", "item": base},
+        {"@type": "ListItem", "position": 2, "name": "Events", "item": base + "events/"},
+        {"@type": "ListItem", "position": 3, "name": ev["date_label"], "item": event_url(ev, data)}]}
+    page = NIGHT_PAGE
+    for k, v in {
+        "{title}": e(f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
+        "{desc}": e(f"Afrobeats, amapiano and dancehall in Las Vegas on {long_date}, {hour_label(s)} to {hour_label(en)} at "
+                    f"{loc['place']}, {r['street']}. DJ Zuko. 21+. RSVP {ev['rsvp_phone']}."),
+        "{ld}": json.dumps(ld, indent=1, ensure_ascii=False),
+        "{crumbs}": json.dumps(crumbs, indent=1, ensure_ascii=False),
+        "{url}": event_url(ev, data), "{base}": base,
+        "{label}": e(ev["date_label"]), "{long_date}": long_date,
+        "{status}": '<strong>This night is cancelled.</strong> ' if cancelled else "",
+        "{t0}": hour_label(s), "{t1}": hour_label(en), "{end_day}": WEEKDAYS[en.weekday()],
+        "{place}": e(loc["place"]), "{address}": e(loc["address"]),
+        "{music}": e(", ".join(r["music"])), "{buttons}": "\n".join(btn),
+        "{rsvp_tel}": tel(ev["rsvp_phone"]), "{rsvp}": e(ev["rsvp_phone"]),
+        "{note}": f'<p>{e(ev["note"])}</p>' if ev.get("note") else "",
+        "{where}": where_block(data), "{prevnext}": " &bull; ".join(pn),
+    }.items():
+        page = page.replace(k, v)
+    return replace_between(page, "FIND", lambda _a: find_footer(data, "../../"))
+
+
+def build_night_pages(data: dict, items: list[dict]) -> list[str]:
+    nights = [ev for ev in items if ev.get("night")]
+    keep = {event_slug(ev) for ev in nights}
+    for d in EVENTS_DIR.iterdir():
+        if d.is_dir() and re.fullmatch(r"\d{4}-\d\d-\d\d", d.name) and d.name not in keep:
+            (d / "index.html").unlink(missing_ok=True)
+            d.rmdir()
+    for ev in nights:
+        d = EVENTS_DIR / event_slug(ev)
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(build_night_page(ev, nights, data), encoding="utf-8", newline="\n")
+    return [f"events/{event_slug(ev)}/" for ev in nights if ev.get("status") != "cancelled"]
+
+
+def build_sitemap(data: dict, today: dt.date, night_paths: list[str]) -> None:
+    paths = [rel[: -len("index.html")] for rel in PAGES] + night_paths
+    rows = "".join(f"  <url>\n    <loc>{data['site_url']}{p}</loc>\n    <lastmod>{today}</lastmod>\n  </url>\n" for p in paths)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + rows + "</urlset>\n", encoding="utf-8", newline="\n")
+
+
 # ---------------------------------------------------------------- main
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -564,6 +699,7 @@ def main() -> None:
     (EVENTS_DIR / "index.html").write_text(build_events_page(data, items), encoding="utf-8", newline="\n")
     stamp = f"{today:%Y%m%d}T000000Z"  # stable per day, keeps git diffs quiet
     build_ics(data, stamp)
+    build_sitemap(data, today, build_night_pages(data, items))
 
     for rel, prefix in PAGES.items():
         p = ROOT / rel
