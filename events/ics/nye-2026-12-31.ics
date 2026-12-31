@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//DJ Zuko//Events//EN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:nye-2026-12-31@striker9000.github.io
+DTSTAMP:20261231T000000Z
+DTSTART:20270101T050000Z
+DTEND:20270101T120000Z
+STATUS:CONFIRMED
+SUMMARY:New Year's Eve Las Vegas with DJ Zuko: Sneakers and Heels Party
+LOCATION:Royal Hookah Lounge\, 1405 E Sunset Rd Ste 200\, Las Vegas\, NV 89
+ 119
+DESCRIPTION:New Year's Eve in Las Vegas with DJ Zuko: the Sneakers and Heel
+ s Party at Royal Hookah Lounge\, Thursday\, December 31\, 2026\, from 9PM 
+ until late. Free entry and a champagne toast. Tables: text 702-575-8468. F
+ ree entry\, champagne toast\, food and hookah available. Hosted by Parris.
+  Sections have a 1 bottle minimum per 4 people. Tickets: https://www.event
+ brite.com/e/new-years-eve-las-vegas-with-dj-zuko-sneakers-heels-party-tick
+ ets-2008283831000 Calendar: https://striker9000.github.io/dj-zuko-epk/even
+ ts/
+URL:https://striker9000.github.io/dj-zuko-epk/events/2026-12-31/
+END:VEVENT
+END:VCALENDAR

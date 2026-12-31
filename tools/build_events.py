@@ -239,7 +239,7 @@ def event_li(ev: dict, data: dict, prefix: str, ics_prefix: str) -> str:
     return (
         f'<li class="ev" id="{e(ev["id"])}">'
         f'<div class="ev-when"><span class="ev-day">{e(ev["date_label"])}</span>'
-        f'<span class="ev-time">{hour_label(s)} to {hour_label(en)}</span></div>'
+        f'<span class="ev-time">{hour_label(s)} {e(ev["end_label"]) if ev.get("end_label") else "to " + hour_label(en)}</span></div>'
         f'<div class="ev-what">{what}</div>'
         f'<div class="ev-act">{"".join(links)}</div>{note}</li>'
     )
@@ -330,10 +330,10 @@ def event_jsonld(ev: dict, data: dict) -> dict:
             "name": loc_of(ev, data)["place"],
             "address": {
                 "@type": "PostalAddress",
-                "streetAddress": r["street"] if ev["id"].startswith("aad-") else ev.get("address", ""),
+                "streetAddress": r["street"] if ev["id"].startswith("aad-") else ev.get("street") or ev.get("address", ""),
                 "addressLocality": "Las Vegas",
                 "addressRegion": "NV",
-                "postalCode": r["postal_code"] if ev["id"].startswith("aad-") else "",
+                "postalCode": r["postal_code"] if ev["id"].startswith("aad-") else ev.get("postal_code", ""),
                 "addressCountry": "US",
             },
             "hasMap": loc_of(ev, data)["maps"],
@@ -342,7 +342,8 @@ def event_jsonld(ev: dict, data: dict) -> dict:
         if ev["id"].startswith("aad-") else [base + "og-v2.jpg"],
         "url": event_url(ev, data),
         "performer": {"@type": "Person", "@id": base + "#person", "name": "DJ Zuko", "url": base},
-        "organizer": {"@type": "Organization", "name": r["series_name"], "url": r["promoter_instagram"]},
+        "organizer": {"@type": "Organization", "name": ev["organizer"]} if ev.get("organizer")
+        else {"@type": "Organization", "name": r["series_name"], "url": r["promoter_instagram"]},
     }
     if ev["id"].startswith("aad-") and r.get("age") == "21+":
         obj["typicalAgeRange"] = "21-"
@@ -394,7 +395,7 @@ def to_utc_stamp(s: str) -> str:
 
 def ics_description(data: dict, ev: dict | None = None) -> str:
     r = data["residency"]
-    parts = [r["description"]]
+    parts = [(ev or {}).get("description") or r["description"]]
     if ev and ev.get("note"):
         parts.append(ev["note"])
     if ev and ev.get("tickets"):
@@ -640,9 +641,23 @@ def build_night_page(ev: dict, items: list[dict], data: dict) -> str:
         {"@type": "ListItem", "position": 2, "name": "Events", "item": base + "events/"},
         {"@type": "ListItem", "position": 3, "name": ev["date_label"], "item": event_url(ev, data)}]}
     page = NIGHT_PAGE
+    one = not ev["id"].startswith("aad-")
+    if one:  # one-off nights use their own wording: no Afrobeats or 21+ claims unless events.json says so
+        t0 = hour_label(s) + " " + (ev.get("end_label") or "to " + hour_label(en))
+        for a, b in {
+            '<h1>{ny}Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>': '<h1>' + e(ev["title"]) + '</h1>',
+            'DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+.': e(ev["description"]),
+            '{ny}Afrobeats After Dark with DJ Zuko, 11PM to 4AM at Royal Hookah Lounge, Las Vegas': e(ev["title"]) + ', {place}, Las Vegas',
+            '{t0} to {t1} ({end_day} morning), Las Vegas time': t0 + ', Las Vegas time',
+            '<li><strong>Music:</strong> {music}</li>\n<li><strong>Age:</strong> 21+ with ID</li>': '<li><strong>Music:</strong> DJ Zuko</li>',
+            'RSVP and VIP tables:': 'Tables and reservations:',
+            '{where}\n': '',
+        }.items():
+            assert a in page, a
+            page = page.replace(a, b)
     for k, v in {
-        "{title}": e(("New Year Weekend " if ev.get("cover") else "") + f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
-        "{desc}": e(f"Afrobeats, amapiano and dancehall in Las Vegas on {long_date}, {hour_label(s)} to {hour_label(en)} at "
+        "{title}": e(f"{ev['title']}, {short} {night.year}") if one else e(("New Year Weekend " if ev.get("cover") else "") + f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
+        "{desc}": e(ev["description"]) if one else e(f"Afrobeats, amapiano and dancehall in Las Vegas on {long_date}, {hour_label(s)} to {hour_label(en)} at "
                     f"{loc['place']}, {r['street']}. DJ Zuko. 21+. RSVP {ev['rsvp_phone']}."),
         "{ld}": json.dumps(ld, indent=1, ensure_ascii=False),
         "{crumbs}": json.dumps(crumbs, indent=1, ensure_ascii=False),
