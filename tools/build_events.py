@@ -144,7 +144,7 @@ def roll_dates(data: dict, today: dt.date) -> None:
             out.append({
                 "id": f"aad-{key}",
                 "night": key,
-                "title": r["title"],
+                "title": prev.get("title") or r["title"],
                 "date_label": night_label(d),
                 "start": iso_pt(s),
                 "end": iso_pt(en),
@@ -152,9 +152,11 @@ def roll_dates(data: dict, today: dt.date) -> None:
                 "venue": r["venue_name"],
                 "tickets": prev.get("tickets", ""),
                 "price": prev.get("price", ""),
-                "rsvp_phone": r["rsvp_phone"],
+                "rsvp_phone": prev.get("rsvp_phone") or r["rsvp_phone"],
                 "status": prev.get("status", "scheduled"),
                 "note": prev.get("note", ""),
+                **({"cover": prev["cover"]} if prev.get("cover") else {}),
+                **({"description": prev["description"]} if prev.get("description") else {}),
             })
         d += dt.timedelta(days=1)
     data["dates"] = out
@@ -336,7 +338,7 @@ def event_jsonld(ev: dict, data: dict) -> dict:
             },
             "hasMap": loc_of(ev, data)["maps"],
         },
-        "image": [base + "assets/afrobeats-after-dark-11pm-cover.jpg", base + "assets/afrobeats-after-dark-11pm-flyer.jpg"]
+        "image": [base + "assets/" + ev["cover"]] if ev.get("cover") else [base + "assets/afrobeats-after-dark-11pm-cover.jpg", base + "assets/afrobeats-after-dark-11pm-flyer.jpg"]
         if ev["id"].startswith("aad-") else [base + "og-v2.jpg"],
         "url": event_url(ev, data),
         "performer": {"@type": "Person", "@id": base + "#person", "name": "DJ Zuko", "url": base},
@@ -572,7 +574,7 @@ NIGHT_PAGE = """<!DOCTYPE html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="DJ Zuko">
-<meta property="og:image" content="{base}assets/afrobeats-after-dark-11pm-cover.jpg">
+<meta property="og:image" content="{base}assets/{cover}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/site.css">
 <script type="application/ld+json">
@@ -589,12 +591,12 @@ NIGHT_PAGE = """<!DOCTYPE html>
 <nav class="topnav" aria-label="Main"><a href="../../">Home</a><a href="../">Events</a><a href="../../afrobeats-las-vegas/">Afrobeats LV</a><a href="../../amapiano-las-vegas/">Amapiano LV</a><a href="../../dancehall-las-vegas/">Dancehall LV</a><a href="../../afrobeats-dj-las-vegas/">Book a DJ</a></nav>
 </header>
 <p class="crumbs"><a href="../../">Home</a> / <a href="../">Events</a> / {label}</p>
-<h1>Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>
+<h1>{ny}Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>
 <p class="lede">{status}DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+.</p>
 <div class="btnrow">
 {buttons}
 </div>
-<p><img src="../../assets/afrobeats-after-dark-11pm-cover.jpg" alt="Afrobeats After Dark with DJ Zuko, 11PM to 4AM at Royal Hookah Lounge, Las Vegas" width="2160" height="1080" style="width:100%;height:auto;border-radius:12px"></p>
+<p><img src="../../assets/{cover}" alt="{ny}Afrobeats After Dark with DJ Zuko, 11PM to 4AM at Royal Hookah Lounge, Las Vegas" width="2160" height="1080" style="width:100%;height:auto;border-radius:12px"></p>
 <h2>The details</h2>
 <ul>
 <li><strong>When:</strong> {long_date}, {t0} to {t1} ({end_day} morning), Las Vegas time</li>
@@ -639,11 +641,13 @@ def build_night_page(ev: dict, items: list[dict], data: dict) -> str:
         {"@type": "ListItem", "position": 3, "name": ev["date_label"], "item": event_url(ev, data)}]}
     page = NIGHT_PAGE
     for k, v in {
-        "{title}": e(f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
+        "{title}": e(("New Year Weekend " if ev.get("cover") else "") + f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
         "{desc}": e(f"Afrobeats, amapiano and dancehall in Las Vegas on {long_date}, {hour_label(s)} to {hour_label(en)} at "
                     f"{loc['place']}, {r['street']}. DJ Zuko. 21+. RSVP {ev['rsvp_phone']}."),
         "{ld}": json.dumps(ld, indent=1, ensure_ascii=False),
         "{crumbs}": json.dumps(crumbs, indent=1, ensure_ascii=False),
+        "{cover}": ev.get("cover") or "afrobeats-after-dark-11pm-cover.jpg",
+        "{ny}": "New Year Weekend " if ev.get("cover") else "",
         "{url}": event_url(ev, data), "{base}": base,
         "{label}": e(ev["date_label"]), "{long_date}": long_date,
         "{status}": '<strong>This night is cancelled.</strong> ' if cancelled else "",
