@@ -151,7 +151,7 @@ def roll_dates(data: dict, today: dt.date) -> None:
                 "city": r["city"],
                 "venue": r["venue_name"],
                 "tickets": prev.get("tickets", ""),
-                "price": prev.get("price", ""),
+                "price": prev.get("price") or r.get("price", ""),
                 "rsvp_phone": prev.get("rsvp_phone") or r["rsvp_phone"],
                 "status": prev.get("status", "scheduled"),
                 "note": prev.get("note", ""),
@@ -490,7 +490,7 @@ EVENTS_PAGE = """<!DOCTYPE html>
 <p class="crumbs"><a href="../">Home</a> / Events</p>
 <h1>Afrobeats This Weekend in <span class="red">Las Vegas</span></h1>
 <p class="lede">{this_weekend}</p>
-<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 11PM to 4AM at {venue_place}, {address_full}. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
+<p>DJ Zuko holds down Afrobeats After Dark every Friday and Saturday night from 11PM to 4AM at {venue_place}, {address_full}. Expect Afrobeats, amapiano, dancehall, house, hip hop and R&amp;B, with premium hookah, bottle service and suya. It's 21+ with no cover. For RSVP and VIP tables call <a href="{rsvp_tel}">{rsvp}</a>, and follow the promoter at <a href="{promoter_ig}" target="_blank" rel="noopener">@afterdark_lasvegas</a> for flyers.</p>
 <div class="btnrow">
 <a class="btn gold" href="{maps}" target="_blank" rel="noopener">Directions: {address_full}</a>
 <a class="btn book" href="{rsvp_tel}">RSVP {rsvp}</a>
@@ -593,7 +593,7 @@ NIGHT_PAGE = """<!DOCTYPE html>
 </header>
 <p class="crumbs"><a href="../../">Home</a> / <a href="../">Events</a> / {label}</p>
 <h1>{ny}Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>
-<p class="lede">{status}DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+.</p>
+<p class="lede">{status}DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+. No cover.</p>
 <div class="btnrow">
 {buttons}
 </div>
@@ -604,6 +604,7 @@ NIGHT_PAGE = """<!DOCTYPE html>
 <li><strong>Where:</strong> {place}, {address}</li>
 <li><strong>Music:</strong> {music}</li>
 <li><strong>Age:</strong> 21+ with ID</li>
+<li><strong>Cover:</strong> No cover</li>
 <li><strong>RSVP and VIP tables:</strong> <a href="{rsvp_tel}">{rsvp}</a></li>
 </ul>
 {note}
@@ -646,10 +647,10 @@ def build_night_page(ev: dict, items: list[dict], data: dict) -> str:
         t0 = hour_label(s) + " " + (ev.get("end_label") or "to " + hour_label(en))
         for a, b in {
             '<h1>{ny}Afrobeats in <span class="red">Las Vegas</span>, {long_date}</h1>': '<h1>' + e(ev["title"]) + '</h1>',
-            'DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+.': e(ev["description"]),
+            'DJ Zuko plays Afrobeats After Dark on {long_date}, {t0} to {t1}, at {place}, {address}. 21+. No cover.': e(ev["description"]),
             '{ny}Afrobeats After Dark with DJ Zuko, 11PM to 4AM at Royal Hookah Lounge, Las Vegas': e(ev["title"]) + ', {place}, Las Vegas',
             '{t0} to {t1} ({end_day} morning), Las Vegas time': t0 + ', Las Vegas time',
-            '<li><strong>Music:</strong> {music}</li>\n<li><strong>Age:</strong> 21+ with ID</li>': '<li><strong>Music:</strong> DJ Zuko</li>',
+            '<li><strong>Music:</strong> {music}</li>\n<li><strong>Age:</strong> 21+ with ID</li>\n<li><strong>Cover:</strong> No cover</li>': '<li><strong>Music:</strong> DJ Zuko</li>',
             'RSVP and VIP tables:': 'Tables and reservations:',
             '{where}\n': '',
         }.items():
@@ -658,7 +659,7 @@ def build_night_page(ev: dict, items: list[dict], data: dict) -> str:
     for k, v in {
         "{title}": e(f"{ev['title']}, {short} {night.year}") if one else e(("New Year Weekend " if ev.get("cover") else "") + f"Afrobeats Las Vegas, {short} {night.year} | Afrobeats After Dark ft. DJ Zuko"),
         "{desc}": e(ev["description"]) if one else e(f"Afrobeats, amapiano and dancehall in Las Vegas on {long_date}, {hour_label(s)} to {hour_label(en)} at "
-                    f"{loc['place']}, {r['street']}. DJ Zuko. 21+. RSVP {ev['rsvp_phone']}."),
+                    f"{loc['place']}, {r['street']}. DJ Zuko. 21+. No cover. RSVP {ev['rsvp_phone']}."),
         "{ld}": json.dumps(ld, indent=1, ensure_ascii=False),
         "{crumbs}": json.dumps(crumbs, indent=1, ensure_ascii=False),
         "{cover}": ev.get("cover") or "afrobeats-after-dark-11pm-cover.jpg",

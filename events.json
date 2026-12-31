@@ -31,6 +31,7 @@
     "window_days": 90,
     "city": "Las Vegas, NV",
     "age": "21+",
+    "price": "0",
     "rsvp_phone": "702-769-7264",
     "promoter_instagram": "https://www.instagram.com/afterdark_lasvegas/",
     "music": [
@@ -46,7 +47,7 @@
       "bottle service",
       "suya"
     ],
-    "description": "DJ Zuko plays Afrobeats, amapiano, dancehall, house, hip hop and R&B at Afrobeats After Dark in Las Vegas, NV. 21+. Premium hookah, bottle service and suya. RSVP and VIP tables: 702-769-7264.",
+    "description": "DJ Zuko plays Afrobeats, amapiano, dancehall, house, hip hop and R&B at Afrobeats After Dark in Las Vegas, NV. 21+. No cover. Premium hookah, bottle service and suya. RSVP and VIP tables: 702-769-7264.",
     "venue_place": "Royal Hookah Lounge",
     "street": "1405 E Sunset Rd Ste 200",
     "postal_code": "89119",
@@ -144,7 +145,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-friday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006889336028",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -159,7 +160,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-saturday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006889341043",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -174,7 +175,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-friday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006889396208",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -189,7 +190,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-saturday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006889416268",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -204,7 +205,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -219,7 +220,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/afrobeats-las-vegas-saturday-night-afrobeats-after-dark-ft-dj-zuko-tickets-2006889428304",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -234,7 +235,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -249,7 +250,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -264,7 +265,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -279,7 +280,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -294,7 +295,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -309,7 +310,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -324,7 +325,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -339,7 +340,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -354,7 +355,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -369,7 +370,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "https://www.eventbrite.com/e/2008287678508",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -384,7 +385,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -399,7 +400,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -414,7 +415,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -429,7 +430,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -444,7 +445,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -459,7 +460,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -474,7 +475,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
@@ -489,7 +490,7 @@
       "city": "Las Vegas, NV",
       "venue": "Afrobeats After Dark",
       "tickets": "",
-      "price": "",
+      "price": "0",
       "rsvp_phone": "702-769-7264",
       "status": "scheduled",
       "note": ""
